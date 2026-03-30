@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EloyShop</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins;
+background:#000;
+color:#fff;
+}
+
+header{
+text-align:center;
+padding:20px;
+font-size:28px;
+font-weight:800;
+background:linear-gradient(90deg,#ff00cc,#3333ff);
+}
+
+.section{padding:20px;}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+}
+
+.card{
+padding:15px;
+border-radius:12px;
+text-align:center;
+transition:.3s;
+}
+
+.card:hover{transform:scale(1.05);}
+
+button{
+width:100%;
+padding:12px;
+margin-top:8px;
+border:none;
+border-radius:6px;
+background:#000;
+color:#fff;
+font-weight:900;
+cursor:pointer;
+}
+
+.stumble{background:linear-gradient(#00ff88,#007744);}
+.freefire{background:linear-gradient(#00aaff,#0033aa);}
+
+/* ===== CARRITO ===== */
+.cart-btn{
+position:fixed;
+top:20px;
+right:20px;
+background:navy;
+padding:10px;
+border-radius:10px;
+z-index:1000;
+}
+
+.cart-panel{
+position:fixed;
+right:-100%;
+top:0;
+width:85%;
+height:100vh;
+background:#001f3f;
+padding:20px;
+overflow-y:auto;
+transition:.4s;
+z-index:1000;
+}
+
+.cart-panel.open{right:0;}
+
+.item{
+background:#000;
+margin:10px 0;
+padding:10px;
+border-radius:8px;
+}
+
+/* ===== NOTIFICACIONES ===== */
+.toast{
+position:fixed;
+top:20px;
+left:20px;
+background:black;
+padding:10px;
+border-radius:8px;
+opacity:0;
+transition:.3s;
+z-index:2000;
+}
+
+.toast.show{opacity:1;}
+
+/* ===== MODAL ===== */
+#modalPago{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:2000;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>🛒 EloyShop</header>
+
+<div id="toast" class="toast"></div>
+
+<!-- BOTÓN CARRITO -->
+<div class="cart-btn" onclick="toggleCart()">
+🛒 (<span id="contador">0</span>)
+</div>
+
+<!-- PANEL CARRITO -->
+<div class="cart-panel" id="cartPanel">
+
+<button onclick="toggleCart()" style="background:red;">❌ Cerrar</button>
+
+<h3>Carrito</h3>
+
+<div id="lista"></div>
+
+<p style="font-weight:900;">
+Total: $<span id="total">0</span> MXN
+</p>
+
+<button onclick="pagarTotal()">💳 PAGAR TOTAL</button>
+<button onclick="vaciar()">🧹 VACIAR</button>
+
+</div>
+
+<!-- MODAL -->
+<div id="modalPago">
+<div style="background:#111;padding:20px;border-radius:12px;width:90%;max-width:400px;text-align:center;">
+
+<h3 style="color:red;">⚠️ IMPORTANTE</h3>
+
+<p id="totalModal" style="font-weight:900;"></p>
+
+<p>Al pagar ingresa la cantidad total exactamente, ni más ni menos</p>
+<p>Guarda tu comprobante de pago</p>
+
+<p style="font-size:13px;">
+Una vez pagues debes darle clic en <b>YA PAGUÉ CONTINUAR</b>
+</p>
+
+<!-- 🔥 AQUÍ ESTÁ LA CORRECCIÓN -->
+<a href="https://link.mercadopago.com.mx/eloyshop?back_urls[success]=https://eloyshop.netlify.app/success.html" onclick="guardarCarrito()">
+<button style="background:#00aaff;">PAGAR</button>
+</a>
+
+<button onclick="irWhats()" style="background:linear-gradient(45deg,#00ff88,#007744);margin-top:10px;">
+YA PAGUÉ CONTINUAR
+</button>
+
+<button onclick="cerrarModal()" style="background:red;margin-top:10px;">
+REGRESAR
+</button>
+
+<p style="color:#00ff88;">Soporte: +52 954 124 2356</p>
+
+</div>
+</div>
+<!-- ================= STUMBLE ================= -->
+<div class="section">
+<h2>🎮 Stumble Guys</h2>
+<p style="color:#00ff88;font-weight:900;text-align:center;">⚡ MEDIANTE ID ⚡</p>
+
+<div class="cards">
+
+<div class="card stumble">
+<p style="font-weight:900;color:white;">900 GEMS</p>
+<p>$30 MXN</p>
+<button onclick="agregar('Stumble','900 GEMS',30,'#00ff88')">AGREGAR</button>
+<a href="https://mpago.la/12Cq2Q5"><button>PAGAR</button></a>
+</div>
+
+<div class="card stumble">
+<p style="font-weight:900;color:white;">1800 GEMS</p>
+<p>$55 MXN</p>
+<button onclick="agregar('Stumble','1800 GEMS',55,'#00ff88')">AGREGAR</button>
+<a href="https://mpago.la/1z8Gy12"><button>PAGAR</button></a>
+</div>
+
+<div class="card stumble">
+<p style="font-weight:900;color:white;">5750 GEMS</p>
+<p>$99 MXN</p>
+<button onclick="agregar('Stumble','5750 GEMS',99,'#00ff88')">AGREGAR</button>
+<a href="https://mpago.la/2qG31sa"><button>PAGAR</button></a>
+</div>
+
+<div class="card stumble">
+<p style="font-weight:900;color:white;">15000 GEMS</p>
+<p>$250 MXN</p>
+<button onclick="agregar('Stumble','15000 GEMS',250,'#00ff88')">AGREGAR</button>
+<a href="https://mpago.la/2reu34i"><button>PAGAR</button></a>
+</div>
+
+<div class="card stumble">
+<p style="font-weight:900;color:white;">32000 GEMS</p>
+<p>$499 MXN</p>
+<button onclick="agregar('Stumble','32000 GEMS',499,'#00ff88')">AGREGAR</button>
+<a href="https://mpago.la/1rT2f1z"><button>PAGAR</button></a>
+</div>
+
+<div class="card" style="background:#002b00;border:2px solid #00ff88;box-shadow:0 0 20px #00ff88;">
+<p style="color:#00ff88;font-weight:900;">⚡ METODO STUMBLE GUYS WEB ⚡</p>
+<p>$249 MXN</p>
+<button onclick="agregar('Stumble','Metodo Stumble Web',249,'#00ff88')">AGREGAR</button>
+<a href="https://mpago.la/1CGS3Cz"><button>PAGAR</button></a>
+</div>
+
+</div>
+</div>
+
+<!-- ================= FREE FIRE ================= -->
+<div class="section">
+<h2>🔥 Free Fire</h2>
+<p style="color:#00aaff;font-weight:900;text-align:center;">⚡ MEDIANTE ID ⚡</p>
+
+<div class="cards">
+
+<div class="card freefire">
+<p style="font-weight:900;color:white;">341 DIAMANTES</p>
+<p>$57 MXN</p>
+<button onclick="agregar('Free Fire','341 Diamantes',57,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/1MZKFbi"><button>PAGAR</button></a>
+</div>
+
+<div class="card freefire">
+<p style="font-weight:900;color:white;">572 DIAMANTES</p>
+<p>$84 MXN</p>
+<button onclick="agregar('Free Fire','572 Diamantes',84,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/2dwM7tm"><button>PAGAR</button></a>
+</div>
+
+<div class="card freefire">
+<p style="font-weight:900;color:white;">1166 DIAMANTES</p>
+<p>$165 MXN</p>
+<button onclick="agregar('Free Fire','1166 Diamantes',165,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/2kBNQcF"><button>PAGAR</button></a>
+</div>
+
+<div class="card freefire">
+<p style="font-weight:900;color:white;">2398 DIAMANTES</p>
+<p>$285 MXN</p>
+<button onclick="agregar('Free Fire','2398 Diamantes',285,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/1rxBzbf"><button>PAGAR</button></a>
+</div>
+
+<div class="card freefire">
+<p style="font-weight:900;color:white;">6160 DIAMANTES</p>
+<p>$770 MXN</p>
+<button onclick="agregar('Free Fire','6160 Diamantes',770,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/2gm5Anh"><button>PAGAR</button></a>
+</div>
+
+<div class="card freefire">
+<p style="font-weight:900;color:white;">PASE BOOYAH</p>
+<p>$39 MXN</p>
+<button onclick="agregar('Free Fire','Pase Booyah',39,'#00aaff')">AGREGAR</button>
+</div>
+
+<div class="card" style="background:#001a33;border:2px solid #00aaff;box-shadow:0 0 20px #00aaff;">
+<p style="color:#00aaff;font-weight:900;">⚡ METODO PASE BOOYAH ⚡</p>
+<p>$99 MXN</p>
+<button onclick="agregar('Free Fire','Metodo Pase Booyah',99,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/29MS8z5"><button>PAGAR</button></a>
+</div>
+
+<div class="card" style="background:#001a33;border:2px solid #00aaff;box-shadow:0 0 20px #00aaff;">
+<p style="color:#00aaff;font-weight:900;">⚡ METODO DIAMANTES 50% ⚡</p>
+<p>$199 MXN</p>
+<button onclick="agregar('Free Fire','Metodo Diamantes 50%',199,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/2sDCXK1"><button>PAGAR</button></a>
+</div>
+
+<div class="card" style="background:#001a33;border:2px solid #00aaff;box-shadow:0 0 20px #00aaff;">
+<p style="color:#00aaff;font-weight:900;">⚡ METODO DIAMANTES ECONÓMICOS ⚡</p>
+<p>$149 MXN</p>
+<button onclick="agregar('Free Fire','Metodo Diamantes Económicos',149,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/2hethWc"><button>PAGAR</button></a>
+</div>
+
+<div class="card" style="background:black;border:2px solid #00aaff;box-shadow:0 0 10px yellow;">
+<p style="font-weight:900;color:#00aaff;">LOS TRES METODOS JUNTOS</p>
+<p style="font-size:12px;">(PASES, DIAMANTES Y 50%)</p>
+<p>$299 MXN</p>
+<button onclick="agregar('Free Fire','3 Metodos',299,'#00aaff')">AGREGAR</button>
+<a href="https://mpago.la/2ZMBYeX"><button>PAGAR</button></a>
+</div>
+
+</div>
+</div>
+
+<!-- ================= VIP ================= -->
+<div class="section">
+<h2>👑 Panel VIP</h2>
+<div class="cards">
+
+<div class="card" style="background:black;border:2px solid gold;box-shadow:0 0 20px gold;">
+<p style="font-weight:900;color:gold;">PANEL STREAMING VIP</p>
+<p>$99 MXN</p>
+<button onclick="agregar('VIP','Panel VIP',99,'gold')">AGREGAR</button>
+</div>
+
+</div>
+</div>
+
+<!-- ================= PRODUCTO ESTRELLA ================= -->
+<div class="section">
+<h2 style="text-align:center;">🔥 OFERTA ESPECIAL 🔥</h2>
+
+<div class="cards">
+<div class="card" style="background:#000;border:3px solid white;box-shadow:0 0 30px #00ffff;">
+
+<p style="font-weight:900;">💎 TODOS LOS METODOS JUNTOS 💎</p>
+
+<p style="font-size:12px;">
+(Stumble + Free Fire + VIP + Panel Web GRATIS)
+</p>
+
+<p style="font-weight:900;color:#00ffff;">$499 MXN</p>
+
+<button onclick="agregar('Premium','Pack completo',499,'white')">
+AGREGAR
+</button>
+
+<a href="https://mpago.la/1DDycgS">
+<button>PAGAR</button>
+</a>
+
+</div>
+</div>
+</div>
+<!-- ================= RESEÑAS ================= -->
+<div class="section" style="background:black;">
+<h2 style="text-align:center;color:#ffd700;">⭐ Opiniones de clientes ⭐</h2>
+
+<textarea id="comentario" placeholder="Escribe tu opinión..." 
+style="width:100%;padding:10px;border-radius:8px;border:none;"></textarea>
+
+<br><br>
+
+<select id="estrellas" style="width:100%;padding:10px;border-radius:8px;">
+<option value="5">⭐⭐⭐⭐⭐</option>
+<option value="4">⭐⭐⭐⭐</option>
+<option value="3">⭐⭐⭐</option>
+<option value="2">⭐⭐</option>
+<option value="1">⭐</option>
+</select>
+
+<button onclick="agregarReseña()" style="
+background:#ffd700;
+color:black;
+font-weight:900;
+margin-top:10px;">
+Publicar reseña
+</button>
+
+<div id="listaReseñas"></div>
+</div>
+
+<script>
+
+/* 🔥 GUARDAR CARRITO PARA PAGO */
+function guardarCarrito(){
+localStorage.setItem("carrito", JSON.stringify(carrito));
+}
+
+/* ================= CARRITO ================= */
+let carrito=[];
+
+function toggleCart(){
+document.getElementById("cartPanel").classList.toggle("open");
+}
+
+function toast(msg){
+let t=document.getElementById("toast");
+if(!t) return;
+t.innerText=msg;
+t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+function agregar(cat,n,p,color){
+let item=carrito.find(x=>x.n===n);
+if(item){item.cantidad++;}
+else{carrito.push({cat,n,p,cantidad:1,color});}
+actualizar();
+toast("Agregado al carrito");
+}
+
+function actualizar(){
+let lista=document.getElementById("lista");
+let total=0;
+lista.innerHTML="";
+let categorias={};
+
+carrito.forEach(x=>{
+if(!categorias[x.cat])categorias[x.cat]=[];
+categorias[x.cat].push(x);
+});
+
+for(let cat in categorias){
+lista.innerHTML+=`<h4>${cat}</h4>`;
+
+categorias[cat].forEach(x=>{
+let sub=x.p*x.cantidad;
+total+=sub;
+
+lista.innerHTML+=`
+<div class="item" style="border:2px solid ${x.color}">
+<p style="font-weight:900;">${x.n}</p>
+
+<select onchange="cambiar('${x.n}',this.value)">
+${[...Array(10)].map((_,i)=>`
+<option ${x.cantidad==i+1?'selected':''}>${i+1}</option>
+`).join("")}
+</select>
+
+<p>$${sub} MXN</p>
+
+<button onclick="eliminar('${x.n}')">❌ Eliminar</button>
+</div>
+`;
+});
+}
+
+document.getElementById("total").innerText=total;
+document.getElementById("contador").innerText=carrito.length;
+}
+
+function cambiar(n,val){
+let item=carrito.find(x=>x.n===n);
+item.cantidad=parseInt(val);
+actualizar();
+}
+
+function eliminar(n){
+carrito=carrito.filter(x=>x.n!==n);
+actualizar();
+toast("Producto eliminado");
+}
+
+function vaciar(){
+carrito=[];
+actualizar();
+toast("Carrito vaciado");
+}
+
+/* ================= MODAL ================= */
+function pagarTotal(){
+let total=document.getElementById("total").innerText;
+
+document.getElementById("totalModal").innerText=
+"IMPORTANTE - Total a pagar: $" + total + " MXN";
+
+document.getElementById("modalPago").style.display="flex";
+}
+
+function cerrarModal(){
+document.getElementById("modalPago").style.display="none";
+}
+
+/* ================= WHATSAPP ================= */
+function irWhats(){
+
+let mensaje="Hola 👋 he realizado una compra en EloyShop 🛒%0A%0A";
+mensaje+="📦 Productos:%0A%0A";
+
+carrito.forEach(x=>{
+mensaje+="• "+x.n+" x"+x.cantidad+"%0A";
+
+if(x.cat==="Stumble" || x.cat==="Free Fire"){
+mensaje+="ID o nombre de usuario: __________%0A";
+}
+
+mensaje+="%0A";
+});
+
+let total=document.getElementById("total").innerText;
+
+mensaje+="💲 Total pagado: $"+total+" MXN%0A%0A";
+mensaje+="📩 Aquí adjunto mi comprobante de pago%0A";
+mensaje+="El comprobante debe estar completo con número de operación, fecha, hora, banco y cantidad";
+
+window.open("https://wa.me/529541242356?text="+mensaje);
+}
+
+/* ================= RESEÑAS ================= */
+function generarUsuario(){
+return "Usuario_" + Math.floor(Math.random()*10000);
+}
+
+function agregarReseña(){
+let texto=document.getElementById("comentario").value;
+let estrellas=document.getElementById("estrellas").value;
+
+if(texto.trim()==""){
+alert("Escribe una reseña");
+return;
+}
+
+let reseña={
+user:generarUsuario(),
+texto:texto,
+estrellas:estrellas
+};
+
+let lista=JSON.parse(localStorage.getItem("reseñas"))||[];
+lista.unshift(reseña);
+
+localStorage.setItem("reseñas",JSON.stringify(lista));
+
+document.getElementById("comentario").value="";
+mostrarReseñas();
+}
+
+function mostrarReseñas(){
+
+let cont=document.getElementById("listaReseñas");
+cont.innerHTML="";
+
+let lista=JSON.parse(localStorage.getItem("reseñas"))||[];
+
+lista.forEach(r=>{
+
+let estrellas="⭐".repeat(r.estrellas);
+
+cont.innerHTML+=`
+<div style="background:#111;padding:10px;margin:10px;border-radius:10px;border:1px solid #ffd700;box-shadow:0 0 10px #ffd700;">
+<p style="color:#ffd700;font-weight:900;">${r.user}</p>
+<p>${estrellas}</p>
+<p>${r.texto}</p>
+</div>
+`;
+
+});
+}
+
+mostrarReseñas();
+
+</script>
+
+</body>
+</html>

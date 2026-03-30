@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pago exitoso</title>
+
+<style>
+body{
+background:#000;
+color:#fff;
+font-family:Poppins;
+text-align:center;
+padding:20px;
+}
+
+.box{
+background:#111;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 20px #00ff88;
+}
+
+.item{
+border:1px solid #00ff88;
+margin:10px;
+padding:10px;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+font-weight:900;
+}
+
+.btn1{
+background:linear-gradient(45deg,#00ff88,#00aa66);
+color:black;
+}
+
+.btn2{
+background:red;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🎉 FELICIDADES 🎉</h1>
+<h2 style="color:#00ff88;">PAGO EXITOSO</h2>
+
+<p>Estos son tus productos:</p>
+
+<div id="productos"></div>
+
+<p id="total"></p>
+
+<button class="btn1" onclick="irWhats()">
+YA PAGUÉ CONTINUAR
+</button>
+
+<button class="btn2" onclick="volver()">
+REGRESAR A LA TIENDA
+</button>
+
+</div>
+
+<script>
+
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+let cont = document.getElementById("productos");
+let total = 0;
+
+carrito.forEach(x=>{
+let sub = x.p * x.cantidad;
+total += sub;
+
+cont.innerHTML += `
+<div class="item">
+<p>${x.n}</p>
+<p>x${x.cantidad}</p>
+<p>$${sub} MXN</p>
+</div>
+`;
+});
+
+document.getElementById("total").innerText = "Total pagado: $" + total + " MXN";
+
+function irWhats(){
+
+let mensaje="Hola 👋 he realizado una compra en EloyShop 🛒%0A%0A";
+mensaje+="📦 Productos:%0A%0A";
+
+carrito.forEach(x=>{
+mensaje+="• "+x.n+" x"+x.cantidad+"%0A";
+mensaje+="ID o nombre de usuario: __________%0A%0A";
+});
+
+mensaje+="💲 Total pagado: $"+total+" MXN%0A%0A";
+mensaje+="📩 Aquí adjunto mi comprobante de pago%0A";
+mensaje+="El comprobante debe estar completo con número de operación, fecha, hora, banco y cantidad";
+
+window.open("https://wa.me/529541242356?text="+mensaje);
+
+}
+
+function volver(){
+window.location.href="/";
+}
+
+</script>
+
+</body>
+</html>
